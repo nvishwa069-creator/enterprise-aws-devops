@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enterprise AWS DevOps Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8eef8;font:15px Arial,sans-serif}.wrap{max-width:1200px;margin:auto;padding:30px 20px}h1{margin:0}.muted{color:#91a2bc}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}.status{color:#52dfa8;background:#12382f;padding:10px 16px;border-radius:20px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.panel{background:#152239;border:1px solid #293b56;border-radius:14px;padding:20px;margin-bottom:16px}.number{font-size:32px;font-weight:bold;margin:10px 0}.green{color:#52dfa8}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.service{background:#0e1a2c;padding:15px;border-radius:10px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px 8px;border-bottom:1px solid #293b56}th{color:#91a2bc}canvas{width:100%;height:220px}.pill{color:#52dfa8;font-size:12px}.error{color:#ff9b9b}@media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}@media(max-width:450px){.grid{grid-template-columns:1fr}.wrap{padding:18px 12px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div><h1>Enterprise AWS DevOps</h1><p class="muted">Application Operations Dashboard</p></div><span class="status">● Dashboard Online</span></div>
+<section class="grid">
+<div class="panel"><div class="muted">Microservices</div><div class="number">4</div><span class="green">Employee · User · Product · Order</span></div>
+<div class="panel"><div class="muted">Jenkins Pipeline</div><div class="number green">SUCCESS</div><span class="muted">Previously verified build #10</span></div>
+<div class="panel"><div class="muted">SonarQube</div><div class="number green">PASSED</div><span class="muted">Quality Gate</span></div>
+<div class="panel"><div class="muted">Deployment</div><div class="number green">AWS EC2</div><span class="muted">Docker services</span></div>
+</section>
+<div class="row">
+<section class="panel"><h3>Microservice Health</h3><div class="cards">
+<div class="service">Employee API <span class="pill" id="s0">Checking...</span><p class="muted">Port 8082</p></div>
+<div class="service">User Service <span class="pill" id="s1">Checking...</span><p class="muted">Port 8083</p></div>
+<div class="service">Product Service <span class="pill" id="s2">Checking...</span><p class="muted">Port 8084</p></div>
+<div class="service">Order Service <span class="pill" id="s3">Checking...</span><p class="muted">Port 8085</p></div>
+</div></section>
+<section class="panel"><h3>Project Delivery Pipeline</h3>
+<p>① GitHub Checkout <span class="green">✓</span></p><p>② Maven Build & Tests <span class="green">✓</span></p><p>③ SonarQube Analysis <span class="green">✓</span></p><p>④ Quality Gate <span class="green">✓</span></p><p>⑤ Docker Deployment <span class="green">✓</span></p><p>⑥ Trivy Scan <span class="muted">Partial scan pending</span></p>
+</section></div>
+<div class="row">
+<section class="panel"><h3>API Record Counts</h3><canvas id="chart" width="500" height="240"></canvas><p class="muted">Counts loaded from your live API endpoints.</p></section>
+<section class="panel"><h3>Live API Data</h3><div id="data" class="muted">Loading API records...</div></section>
+</div>
+<p class="muted">Dashboard status combines live API checks with previously verified Jenkins and SonarQube results. Security scan is not represented as passed.</p>
+</main>
+<script>
+const apis=[['Employees','/api/employees'],['Users','http://13.211.38.54:8083/api/users'],['Products','http://13.211.38.54:8084/api/products'],['Orders','http://13.211.38.54:8085/api/orders']];
+const counts=[0,0,0,0],results=[];
+async function load(){
+for(let i=0;i<apis.length;i++){
+try{const r=await fetch(apis[i][1]);if(!r.ok)throw Error();const d=await r.json();counts[i]=Array.isArray(d)?d.length:0;results.push([apis[i][0],d]);document.getElementById('s'+i).textContent='● UP';}
+catch(e){document.getElementById('s'+i).textContent='● UNAVAILABLE';document.getElementById('s'+i).className='error';results.push([apis[i][0],null]);}
+}
+document.getElementById('data').innerHTML=results.map(([n,d])=>'<p><b>'+n+':</b> '+(d===null?'Unavailable':JSON.stringify(d))+'</p>').join('');
+draw();
+}
+function draw(){
+const c=document.getElementById('chart'),x=c.getContext('2d'),labels=['Employee','User','Product','Order'],colors=['#68a7ff','#a78bfa','#f6ad55','#31c48d'];x.clearRect(0,0,c.width,c.height);const max=Math.max(1,...counts);
+labels.forEach((n,i)=>{let y=25+i*52,w=counts[i]/max*300;x.fillStyle='#91a2bc';x.font='14px Arial';x.fillText(n,5,y+17);x.fillStyle=colors[i];x.fillRect(105,y,w,25);x.fillStyle='#fff';x.fillText(counts[i],115+w,y+18);});
+}
+load();setInterval(load,30000);
+</script></body></html>
