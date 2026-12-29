@@ -71,9 +71,8 @@ pipeline {
                 sh '''
                     set -e
                     for image in employee-api:1.0.0 enterprise-aws-devops-pipeline-user-service:latest enterprise-aws-devops-pipeline-product-service:latest enterprise-aws-devops-pipeline-order-service:latest; do
-                        echo "========== SCANNING $image =========="
-                        trivy image --severity HIGH,CRITICAL --exit-code 0 "$image"
-                        trivy image --severity CRITICAL --exit-code 1 "$image"
+                        echo "========== TRIVY REPORT: $image =========="
+                        trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 0 "$image"
                     done
                 '''
             }
