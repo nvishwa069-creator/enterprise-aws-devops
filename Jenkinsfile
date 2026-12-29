@@ -25,7 +25,7 @@ pipeline {
                 withSonarQubeEnv('SonarQube-Server') {
                     dir('application') {
                         sh '''
-                            /usr/bin/mvn sonar:sonar \
+                            /usr/bin/mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
                             -Dsonar.projectKey=$SONAR_PROJECT_KEY \
                             -Dsonar.projectName=Enterprise-Employee-API
                         '''
