@@ -1,11 +1,6 @@
 pipeline {
     agent any
 
-    tools {
-        jdk 'Java21'
-        maven 'Maven'
-    }
-
     environment {
         SONAR_PROJECT_KEY = 'enterprise-employee-api'
     }
@@ -20,7 +15,7 @@ pipeline {
         stage('Build and Test') {
             steps {
                 dir('application') {
-                    sh 'mvn clean verify'
+                    sh '/usr/bin/mvn clean verify'
                 }
             }
         }
@@ -30,7 +25,7 @@ pipeline {
                 withSonarQubeEnv('SonarQube-Server') {
                     dir('application') {
                         sh '''
-                            mvn sonar:sonar \
+                            /usr/bin/mvn sonar:sonar \
                             -Dsonar.projectKey=$SONAR_PROJECT_KEY \
                             -Dsonar.projectName=Enterprise-Employee-API
                         '''
